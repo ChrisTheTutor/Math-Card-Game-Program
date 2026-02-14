@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#6b99dc" />
+    <title>Mental Math Cards</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="home-screen" class="screen active">
+        <header class="top-icons">
+          <button class="icon-btn" id="theme-toggle" aria-label="Toggle contrast mode">☀</button>
+          <button class="icon-btn" id="profile-btn" aria-label="Sign in or create account">👤</button>
+        </header>
+
+        <h1 class="brand-title">
+          <span class="accent">Mental</span>
+          <span>
+            <span class="accent">Math</span>
+            <span class="light">Cards</span>
+          </span>
+        </h1>
+
+        <div id="cards-list" class="cards-list"></div>
+
+        <div id="home-mode-actions" class="home-mode-actions">
+          <button id="cards-toggle" class="card-btn alt mode-switch-btn">Training</button>
+          <button id="lessons-btn" class="card-btn alt mode-switch-btn hidden">Lessons</button>
+        </div>
+
+        <footer class="dock">
+          <button class="dock-btn" aria-label="Favorites">★</button>
+          <button id="open-insights-home" class="dock-btn" aria-label="Stats">123</button>
+          <button id="home-settings-btn" class="dock-btn" aria-label="Settings">⚙</button>
+          <button id="dock-lessons-btn" class="dock-btn" aria-label="Lessons">🧑‍🏫</button>
+          <button id="dock-training-btn" class="dock-btn" aria-label="Training">🏃</button>
+        </footer>
+      </section>
+
+      <section id="setup-screen" class="screen">
+        <header class="setup-header">
+          <button class="icon-btn" id="setup-back" aria-label="Back">‹</button>
+          <h2 id="setup-operation-title">Addition</h2>
+          <button class="icon-btn" id="setup-account-btn" aria-label="Sign in or create account">👤</button>
+        </header>
+
+        <div class="line-title">Pick Level</div>
+        <div id="level-picks" class="chip-row" role="group" aria-label="Level selection">
+          <button class="chip selected" data-level="1">★</button>
+          <button class="chip" data-level="2">★★</button>
+          <button class="chip" data-level="3">★★★</button>
+        </div>
+
+        <details id="customize-panel" class="panel">
+          <summary>Customize</summary>
+          <div class="panel-content">
+            <p>Which numbers are you focusing on?</p>
+            <div id="focus-grid" class="focus-grid"></div>
+
+            <p>How deep should each table go?</p>
+            <div class="stepper">
+              <button id="depth-down" class="chip step-btn" aria-label="Decrease depth">◀</button>
+              <div id="depth-value" class="depth-readout">12</div>
+              <button id="depth-up" class="chip step-btn" aria-label="Increase depth">▶</button>
+            </div>
+
+            <p>Shuffle problems?</p>
+            <div class="chip-row">
+              <button id="shuffle-no" class="chip">No</button>
+              <button id="shuffle-yes" class="chip selected">Yes</button>
+            </div>
+          </div>
+        </details>
+
+        <details id="play-options-panel" class="panel">
+          <summary>Play Options</summary>
+          <div class="panel-content">
+            <p>How you practice</p>
+            <div class="chip-row">
+              <button id="mode-timed" class="chip selected">Timed challenge</button>
+              <button id="mode-untimed" class="chip">Untimed (12 problems)</button>
+            </div>
+
+            <p>How you answer</p>
+            <div class="chip-row">
+              <button class="chip selected">Type</button>
+              <button class="chip disabled" disabled>Write</button>
+            </div>
+          </div>
+        </details>
+
+        <button id="start-btn" class="start-btn">
+          <span class="triangle">▶</span>
+          Start
+        </button>
+
+        <button id="open-insights-setup" class="card-btn alt">Progress</button>
+      </section>
+
+      <section id="practice-screen" class="screen">
+        <header class="practice-header">
+          <button class="icon-btn" id="practice-back" aria-label="Back">‹</button>
+          <div id="practice-progress">1 / 12</div>
+          <div id="practice-timer">90s</div>
+        </header>
+
+        <div class="problem-card">
+          <div class="problem-label">Solve</div>
+          <div id="problem-text" class="problem-text">4 + 8</div>
+        </div>
+
+        <div id="area-model-choice-board" class="area-model-choice-board hidden" aria-live="polite"></div>
+
+        <div id="answer-bar" class="answer-bar">
+          <label for="answer-input">Your answer</label>
+          <input
+            id="answer-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="8"
+            aria-label="Answer"
+          />
+        </div>
+
+        <div class="keypad" id="keypad">
+          <button data-key="7">7</button>
+          <button data-key="8">8</button>
+          <button data-key="9">9</button>
+          <button data-key="back">⌫</button>
+          <button data-key="4">4</button>
+          <button data-key="5">5</button>
+          <button data-key="6">6</button>
+          <button data-key="clear">C</button>
+          <button data-key="1">1</button>
+          <button data-key="2">2</button>
+          <button data-key="3">3</button>
+          <button data-key="submit" class="submit-key">OK</button>
+          <button data-key="neg">±</button>
+          <button data-key="0">0</button>
+          <button data-key="submit" class="wide submit-key">Submit</button>
+        </div>
+      </section>
+
+      <section id="results-screen" class="screen">
+        <h2>Session Complete</h2>
+        <div class="results-grid">
+          <div class="stat">
+            <div class="stat-label">Correct</div>
+            <div id="result-correct" class="stat-value">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Incorrect</div>
+            <div id="result-incorrect" class="stat-value">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Accuracy</div>
+            <div id="result-accuracy" class="stat-value">0%</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Time</div>
+            <div id="result-time" class="stat-value">0s</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="play-again-btn" class="start-btn">Play Again</button>
+          <button id="result-stats-btn" class="card-btn">View Stats</button>
+          <button id="home-btn" class="card-btn alt">Back To Home</button>
+        </div>
+      </section>
+
+      <section id="insights-screen" class="screen">
+        <header class="insights-header">
+          <button class="icon-btn" id="insights-back" aria-label="Back">‹</button>
+          <div id="insights-tabs" class="insights-tabs" role="tablist" aria-label="Stats sections">
+            <button class="insight-tab selected" data-insight-tab="scoreboard" role="tab">Scoreboard</button>
+            <button class="insight-tab" data-insight-tab="trends" role="tab">Trends</button>
+            <button class="insight-tab" data-insight-tab="progress" role="tab">Progress</button>
+            <button class="insight-tab" data-insight-tab="misses" role="tab">Misses</button>
+            <button class="insight-tab" data-insight-tab="history" role="tab">History</button>
+          </div>
+          <button class="icon-btn" id="open-journey" aria-label="Journey">•••</button>
+        </header>
+
+        <article id="panel-scoreboard" class="insight-panel active">
+          <h2 class="insight-title">
+            <span id="scoreboard-operation-title">Addition</span>
+            <span>High Scores</span>
+          </h2>
+          <div class="score-table">
+            <div class="score-table-head">
+              <span></span>
+              <span>Displayed problems</span>
+              <span>Spoken only problems</span>
+            </div>
+            <div id="scoreboard-rows" class="score-table-body"></div>
+          </div>
+          <div class="insight-card">
+            <h3>Most Missed Facts</h3>
+            <div id="scoreboard-difficulty-list" class="difficulty-list"></div>
+          </div>
+        </article>
+
+        <article id="panel-trends" class="insight-panel">
+          <h2 class="insight-hero">Trends</h2>
+          <div class="insight-card">
+            <h3>Student Scorecard</h3>
+            <div class="trend-summary-grid">
+              <div class="trend-stat">
+                <div class="trend-stat-label">Last 10 Attempts</div>
+                <div id="trend-last10" class="trend-stat-value">--</div>
+              </div>
+              <div class="trend-stat">
+                <div class="trend-stat-label">Percentile Correct</div>
+                <div id="trend-overall-percentile" class="trend-stat-value">0%</div>
+              </div>
+              <div class="trend-stat">
+                <div class="trend-stat-label">Avg Time / Question</div>
+                <div id="trend-avg-time" class="trend-stat-value">--</div>
+              </div>
+              <div class="trend-stat">
+                <div class="trend-stat-label">Total Attempts</div>
+                <div id="trend-total-attempts" class="trend-stat-value">0</div>
+              </div>
+            </div>
+          </div>
+          <div class="insight-card">
+            <h3>By Operation</h3>
+            <div id="trend-breakdown-operation" class="trend-breakdown"></div>
+          </div>
+          <div class="insight-card">
+            <h3>By Difficulty</h3>
+            <div id="trend-breakdown-difficulty" class="trend-breakdown"></div>
+          </div>
+          <div class="insight-card">
+            <h3>By Timed vs Quantity</h3>
+            <div id="trend-breakdown-mode" class="trend-breakdown"></div>
+          </div>
+          <div class="insight-card">
+            <h3>By Visual vs Audio</h3>
+            <div id="trend-breakdown-delivery" class="trend-breakdown"></div>
+          </div>
+        </article>
+
+        <article id="panel-progress" class="insight-panel">
+          <h2 class="insight-title">
+            <span id="progress-operation-title">Addition</span>
+            <span>Progress Board</span>
+          </h2>
+          <h3 class="section-title">Math Fact Table Progress</h3>
+          <div id="progress-grid" class="progress-grid"></div>
+          <p class="touch-note">(Touch above to see details)</p>
+          <h3 class="section-title">Legend</h3>
+          <div class="legend-grid">
+            <div class="legend-item fast-accurate">Fast & Accurate</div>
+            <div class="legend-item fast-work">Fast - work on accuracy</div>
+            <div class="legend-item accurate-work">Accurate - work on speed</div>
+            <div class="legend-item keep-practicing">Keep practicing</div>
+            <div class="legend-item pending" style="grid-column: 1 / -1;">(# left) - Not fully practiced yet</div>
+          </div>
+        </article>
+
+        <article id="panel-misses" class="insight-panel">
+          <h2 class="insight-title">
+            <span>Missed</span>
+            <span id="misses-operation-title">Addition Problems</span>
+          </h2>
+          <div id="misses-list" class="misses-list"></div>
+        </article>
+
+        <article id="panel-history" class="insight-panel">
+          <h2 class="insight-title">
+            <span>Game History</span>
+          </h2>
+          <div class="history-filters">
+            <label for="history-operation-filter">Operation</label>
+            <select id="history-operation-filter" class="history-filter-select">
+              <option value="all">All Operations</option>
+              <option value="add">Addition</option>
+              <option value="sub">Subtraction</option>
+              <option value="mul">Multiplication</option>
+              <option value="div">Division</option>
+              <option value="mixed">Mixed Ops</option>
+              <option value="fracConvMixedToFractions">Fractions & Mixed: Mixed to Fractions</option>
+              <option value="fracConvMixedToFractionsHarder">Fractions & Mixed: Mixed to Fractions (Harder)</option>
+              <option value="fracConvFractionsToMixed">Fractions & Mixed: Fractions to Mixed</option>
+              <option value="fracConvFractionsToMixedHarder">Fractions & Mixed: Fractions to Mixed (Harder)</option>
+              <option value="fracSimpProper">Simplify: Proper Fractions</option>
+              <option value="fracSimpProperImproper">Simplify: Proper and Improper Fractions</option>
+              <option value="fracEqTwo">Equivalent Fractions</option>
+              <option value="fracEqThree">Equivalent Fractions (3 Fractions)</option>
+            </select>
+
+            <label for="history-difficulty-filter">Difficulty</label>
+            <select id="history-difficulty-filter" class="history-filter-select">
+              <option value="all">All Levels</option>
+              <option value="1">Easy</option>
+              <option value="2">Medium</option>
+              <option value="3">Hard</option>
+            </select>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </article>
+      </section>
+
+      <section id="journey-screen" class="screen">
+        <header class="insights-header">
+          <button class="icon-btn" id="journey-back" aria-label="Back">‹</button>
+          <h2 class="journey-title">Journey Base Camp</h2>
+          <button class="icon-btn" aria-label="Tips">💡</button>
+        </header>
+        <div class="journey-ring-wrap">
+          <div id="journey-ring" class="journey-ring">
+            <span id="journey-goal-status">(0 of 2 done)</span>
+          </div>
+        </div>
+        <div id="journey-week-strip" class="journey-week-strip"></div>
+        <div class="journey-stats">
+          <div class="journey-stat">
+            <div class="journey-stat-label">JOURNEY:</div>
+            <div id="journey-day-count" class="journey-stat-value">Day 1</div>
+          </div>
+          <div class="journey-stat">
+            <div class="journey-stat-label">STREAK:</div>
+            <div id="journey-streak" class="journey-stat-value">0 days</div>
+          </div>
+          <div class="journey-stat">
+            <div class="journey-stat-label">RECORD:</div>
+            <div id="journey-record" class="journey-stat-value">0 days</div>
+          </div>
+        </div>
+        <div class="journey-actions">
+          <button class="pill-cta">👥 Set Daily Practice Goals</button>
+          <button class="pill-cta">🔄 Set Addition Reminders</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="fractions-overlay" class="sheet-overlay hidden" aria-hidden="true">
+      <div class="fractions-panel" role="dialog" aria-modal="true" aria-labelledby="fractions-title">
+        <header class="settings-header">
+          <button id="fractions-close" class="icon-btn sheet-back" aria-label="Close fractions menu">‹</button>
+          <h2 id="fractions-title">Fractions</h2>
+        </header>
+
+        <p class="quest-subtitle">Pick the fraction skill to practice.</p>
+        <div id="fractions-mode-grid" class="fractions-mode-grid">
+          <button class="settings-action-btn" type="button" data-fraction-operation="fracAddMenu">Fractions Addition (Like Denominators)</button>
+          <button class="settings-action-btn" type="button" data-fraction-operation="fracSubMenu">Fractions Subtraction (Like Denominators)</button>
+          <button class="settings-action-btn" type="button" data-fraction-operation="fracMul">Multiply Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-operation="fracDiv">Divide Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-operation="fracConvMenu">Fractions & Mixed Numbers</button>
+          <button class="settings-action-btn" type="button" data-fraction-operation="fracSimpMenu">Simplify Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-operation="fracEqMenu">Equivalent Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-operation="fracOneMinus">1 Minus</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fraction-add-overlay" class="sheet-overlay hidden" aria-hidden="true">
+      <div class="fractions-panel" role="dialog" aria-modal="true" aria-labelledby="fraction-add-title">
+        <header class="settings-header">
+          <button id="fraction-add-close" class="icon-btn sheet-back" aria-label="Close fractions addition menu">‹</button>
+          <h2 id="fraction-add-title">Fractions Addition (Like Denominators)</h2>
+        </header>
+        <p class="quest-subtitle">Pick the addition fraction skill.</p>
+        <div id="fraction-add-mode-grid" class="fractions-mode-grid">
+          <button class="settings-action-btn" type="button" data-fraction-add-operation="fracAddLike">Add Like Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-add-operation="fracAddFractionsAndMixed">Add Fractions and Mixed Numbers</button>
+          <button class="settings-action-btn" type="button" data-fraction-add-operation="fracAddMixedNumbers">Add Mixed Numbers</button>
+          <button class="settings-action-btn" type="button" data-fraction-add-operation="fracAddCompleteWholeImproper">Completing Whole Numbers (Improper Fractions)</button>
+          <button class="settings-action-btn" type="button" data-fraction-add-operation="fracAddCompleteWholeMixed">Completing Whole Numbers (Mixed Numbers)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fraction-sub-overlay" class="sheet-overlay hidden" aria-hidden="true">
+      <div class="fractions-panel" role="dialog" aria-modal="true" aria-labelledby="fraction-sub-title">
+        <header class="settings-header">
+          <button id="fraction-sub-close" class="icon-btn sheet-back" aria-label="Close fractions subtraction menu">‹</button>
+          <h2 id="fraction-sub-title">Fractions Subtraction (Like Denominators)</h2>
+        </header>
+        <p class="quest-subtitle">Pick the subtraction fraction skill.</p>
+        <div id="fraction-sub-mode-grid" class="fractions-mode-grid">
+          <button class="settings-action-btn" type="button" data-fraction-sub-operation="fracSubLike">Subtract Like Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-sub-operation="fracSubFromWholeNumbers">Subtract Fractions from Whole Numbers</button>
+          <button class="settings-action-btn" type="button" data-fraction-sub-operation="fracSubFromMixedNumbers">Subtract Fractions from Mixed Numbers</button>
+          <button class="settings-action-btn" type="button" data-fraction-sub-operation="fracSubMixedFromWholeNumbers">Subtract Mixed Numbers from Whole Numbers</button>
+          <button class="settings-action-btn" type="button" data-fraction-sub-operation="fracSubMixedNumbers">Subtract Mixed Numbers</button>
+          <button class="settings-action-btn" type="button" data-fraction-sub-operation="fracSubMixedMissingNumber">Subtract Mixed Numbers (Missing Number)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fraction-convert-overlay" class="sheet-overlay hidden" aria-hidden="true">
+      <div class="fractions-panel" role="dialog" aria-modal="true" aria-labelledby="fraction-convert-title">
+        <header class="settings-header">
+          <button id="fraction-convert-close" class="icon-btn sheet-back" aria-label="Close fractions convert menu">‹</button>
+          <h2 id="fraction-convert-title">Fractions & Mixed Numbers</h2>
+        </header>
+        <p class="quest-subtitle">Pick a conversion skill.</p>
+        <div id="fraction-convert-mode-grid" class="fractions-mode-grid">
+          <button class="settings-action-btn" type="button" data-fraction-convert-operation="fracConvMixedToFractions">Mixed Numbers to Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-convert-operation="fracConvMixedToFractionsHarder">Mixed Numbers to Fractions (Harder)</button>
+          <button class="settings-action-btn" type="button" data-fraction-convert-operation="fracConvFractionsToMixed">Fractions to Mixed Numbers</button>
+          <button class="settings-action-btn" type="button" data-fraction-convert-operation="fracConvFractionsToMixedHarder">Fractions to Mixed Numbers (Harder)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fraction-simplify-overlay" class="sheet-overlay hidden" aria-hidden="true">
+      <div class="fractions-panel" role="dialog" aria-modal="true" aria-labelledby="fraction-simplify-title">
+        <header class="settings-header">
+          <button id="fraction-simplify-close" class="icon-btn sheet-back" aria-label="Close simplify fractions menu">‹</button>
+          <h2 id="fraction-simplify-title">Simplify Fractions</h2>
+        </header>
+        <p class="quest-subtitle">Pick a simplify skill.</p>
+        <div id="fraction-simplify-mode-grid" class="fractions-mode-grid">
+          <button class="settings-action-btn" type="button" data-fraction-simplify-operation="fracSimpProper">Simplify Proper Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-simplify-operation="fracSimpProperImproper">Simplify Proper and Improper Fractions</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fraction-equivalent-overlay" class="sheet-overlay hidden" aria-hidden="true">
+      <div class="fractions-panel" role="dialog" aria-modal="true" aria-labelledby="fraction-equivalent-title">
+        <header class="settings-header">
+          <button id="fraction-equivalent-close" class="icon-btn sheet-back" aria-label="Close equivalent fractions menu">‹</button>
+          <h2 id="fraction-equivalent-title">Equivalent Fractions</h2>
+        </header>
+        <p class="quest-subtitle">Pick an equivalent-fractions skill.</p>
+        <div id="fraction-equivalent-mode-grid" class="fractions-mode-grid">
+          <button class="settings-action-btn" type="button" data-fraction-equivalent-operation="fracEqTwo">Equivalent Fractions</button>
+          <button class="settings-action-btn" type="button" data-fraction-equivalent-operation="fracEqThree">Equivalent Fractions (3 Fractions)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="auth-overlay" class="auth-overlay hidden" aria-hidden="true">
+      <div class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div class="auth-header">
+          <h2 id="auth-title">Account</h2>
+          <button id="auth-close" class="icon-btn auth-close" aria-label="Close account panel">×</button>
+        </div>
+
+        <p id="auth-status" class="auth-status">Sign in to keep your progress tied to your account on this device.</p>
+
+        <div id="auth-signed-out" class="auth-state">
+          <div class="auth-mode-toggle" role="tablist" aria-label="Authentication mode">
+            <button id="auth-mode-signin" class="chip selected" type="button">Sign In</button>
+            <button id="auth-mode-signup" class="chip" type="button">Create Account</button>
+          </div>
+
+          <form id="auth-email-form" class="auth-form">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" type="email" inputmode="email" autocomplete="email" required />
+
+            <label for="auth-password">Password</label>
+            <input id="auth-password" type="password" autocomplete="current-password" minlength="6" required />
+
+            <button id="auth-email-submit" class="card-btn auth-action" type="submit">Sign in with email</button>
+          </form>
+
+          <div class="auth-divider">or continue with</div>
+
+          <button id="auth-google" class="card-btn auth-action provider-btn google" type="button">Continue with Google</button>
+          <button id="auth-apple" class="card-btn auth-action provider-btn apple" type="button">Continue with Apple</button>
+        </div>
+
+        <div id="auth-signed-in" class="auth-state hidden">
+          <p class="auth-user-line">
+            Signed in as
+            <strong id="auth-user-email">-</strong>
+          </p>
+          <button id="auth-signout" class="card-btn auth-action alt" type="button">Sign out</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedback-overlay" class="feedback-overlay hidden" aria-live="polite">
+      <div id="feedback-message" class="feedback-message"></div>
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

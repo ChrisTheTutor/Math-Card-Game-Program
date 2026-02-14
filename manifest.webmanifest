@@ -1,0 +1,17 @@
+{
+  "name": "Mental Math Cards",
+  "short_name": "Math Cards",
+  "description": "Touch-first mental math practice on iPad and Mac.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#6b99dc",
+  "theme_color": "#6b99dc",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
